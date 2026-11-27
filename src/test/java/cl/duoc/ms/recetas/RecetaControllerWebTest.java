@@ -1,4 +1,3 @@
-
 package cl.duoc.ms.recetas;
 
 import static org.mockito.Mockito.*;
@@ -6,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -17,7 +17,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import cl.duoc.ms.recetas.controller.RecetaController;
 import cl.duoc.ms.recetas.dto.PasoRecetaResponse;
 import cl.duoc.ms.recetas.dto.RecetaDetalleResponse;
-import cl.duoc.ms.recetas.dto.RecetaResponse;
+import cl.duoc.ms.recetas.dto.RecetaIngredienteResponse;
 import cl.duoc.ms.recetas.exception.GlobalExceptionHandler;
 import cl.duoc.ms.recetas.model.Receta;
 import cl.duoc.ms.recetas.service.RecetaService;
@@ -51,7 +51,8 @@ class RecetaControllerWebTest {
 
     /**
      * Verifica que una receta pública válida responda
-     * HTTP 200 con sus pasos correctamente serializados.
+     * HTTP 200 con sus ingredientes y pasos de preparación
+     * correctamente serializados.
      */
     @Test
     void debeRetornarDetallePublicoEnJson() throws Exception {
@@ -60,6 +61,22 @@ class RecetaControllerWebTest {
                 1,
                 "Gin Sour",
                 "Cóctel con gin.",
+                List.of(
+                        new RecetaIngredienteResponse(
+                                1,
+                                "Gin",
+                                new BigDecimal("60"),
+                                "ml",
+                                true,
+                                1),
+                        new RecetaIngredienteResponse(
+                                2,
+                                "Limón",
+                                new BigDecimal("30"),
+                                "ml",
+                                true,
+                                2)
+                ),
                 List.of(
                         new PasoRecetaResponse(
                                 1, "Agregar hielo."),
@@ -73,10 +90,45 @@ class RecetaControllerWebTest {
 
         mockMvc.perform(get("/api/v1/recetas/1"))
                 .andExpect(status().isOk())
+
+                // Información general de la receta.
                 .andExpect(jsonPath("$.idReceta").value(1))
                 .andExpect(jsonPath("$.titulo").value("Gin Sour"))
                 .andExpect(jsonPath("$.descripcion")
                         .value("Cóctel con gin."))
+
+                // Verificación de la lista de ingredientes.
+                .andExpect(jsonPath("$.ingredientes.length()").value(2))
+
+                // Primer ingrediente.
+                .andExpect(jsonPath("$.ingredientes[0].idIngrediente")
+                        .value(1))
+                .andExpect(jsonPath("$.ingredientes[0].nombre")
+                        .value("Gin"))
+                .andExpect(jsonPath("$.ingredientes[0].cantidad")
+                        .value(60))
+                .andExpect(jsonPath("$.ingredientes[0].unidad")
+                        .value("ml"))
+                .andExpect(jsonPath("$.ingredientes[0].obligatorio")
+                        .value(true))
+                .andExpect(jsonPath("$.ingredientes[0].orden")
+                        .value(1))
+
+                // Segundo ingrediente.
+                .andExpect(jsonPath("$.ingredientes[1].idIngrediente")
+                        .value(2))
+                .andExpect(jsonPath("$.ingredientes[1].nombre")
+                        .value("Limón"))
+                .andExpect(jsonPath("$.ingredientes[1].cantidad")
+                        .value(30))
+                .andExpect(jsonPath("$.ingredientes[1].unidad")
+                        .value("ml"))
+                .andExpect(jsonPath("$.ingredientes[1].obligatorio")
+                        .value(true))
+                .andExpect(jsonPath("$.ingredientes[1].orden")
+                        .value(2))
+
+                // Verificación de los pasos de preparación.
                 .andExpect(jsonPath("$.pasos.length()").value(2))
                 .andExpect(jsonPath("$.pasos[0].numeroPaso").value(1))
                 .andExpect(jsonPath("$.pasos[0].instruccion")

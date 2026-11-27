@@ -1,10 +1,10 @@
-
 package cl.duoc.ms.recetas;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.Mockito.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -16,6 +16,7 @@ import org.springframework.http.ResponseEntity;
 import cl.duoc.ms.recetas.controller.RecetaController;
 import cl.duoc.ms.recetas.dto.PasoRecetaResponse;
 import cl.duoc.ms.recetas.dto.RecetaDetalleResponse;
+import cl.duoc.ms.recetas.dto.RecetaIngredienteResponse;
 import cl.duoc.ms.recetas.service.RecetaService;
 
 /**
@@ -39,7 +40,8 @@ class RecetaControllerTest {
 
     /**
      * Una receta pública válida debe responder con
-     * HTTP 200 y conservar sus pasos de preparación.
+     * HTTP 200 y conservar sus ingredientes y pasos
+     * de preparación.
      */
     @Test
     void debeRetornarDetallePublicoConEstado200() {
@@ -48,6 +50,21 @@ class RecetaControllerTest {
                 1,
                 "Gin Sour",
                 "Cóctel con gin.",
+                List.of(
+                        new RecetaIngredienteResponse(
+                                1,
+                                "Gin",
+                                new BigDecimal("60"),
+                                "ml",
+                                true,
+                                1),
+                        new RecetaIngredienteResponse(
+                                2,
+                                "Limón",
+                                new BigDecimal("30"),
+                                "ml",
+                                true,
+                                2)),
                 List.of(
                         new PasoRecetaResponse(
                                 1, "Agregar hielo."),
@@ -62,6 +79,27 @@ class RecetaControllerTest {
 
         assertEquals(HttpStatus.OK, respuesta.getStatusCode());
         assertSame(detalle, respuesta.getBody());
+
+        // Verifica los ingredientes de la receta.
+        assertEquals(2, respuesta.getBody().ingredientes().size());
+
+        assertEquals(
+                "Gin",
+                respuesta.getBody().ingredientes().get(0).nombre());
+
+        assertEquals(
+                new BigDecimal("60"),
+                respuesta.getBody().ingredientes().get(0).cantidad());
+
+        assertEquals(
+                "ml",
+                respuesta.getBody().ingredientes().get(0).unidad());
+
+        assertEquals(
+                true,
+                respuesta.getBody().ingredientes().get(0).obligatorio());
+
+        // Verifica los pasos de preparación.
         assertEquals(2, respuesta.getBody().pasos().size());
 
         verify(recetaService).obtenerDetalleRecetaPublicada(1);

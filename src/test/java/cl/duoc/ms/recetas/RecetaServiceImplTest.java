@@ -1,9 +1,9 @@
-
 package cl.duoc.ms.recetas;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -11,6 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import cl.duoc.ms.recetas.dto.RecetaDetalleResponse;
+import cl.duoc.ms.recetas.model.Ingrediente;
 import cl.duoc.ms.recetas.model.PasoReceta;
 import cl.duoc.ms.recetas.model.Receta;
 import cl.duoc.ms.recetas.model.RecetaIngrediente;
@@ -710,6 +711,14 @@ class RecetaServiceImplTest {
         assertEquals("Gin Sour", detalle.titulo());
         assertEquals("Cóctel con gin.", detalle.descripcion());
 
+        assertEquals(1, detalle.ingredientes().size());
+        assertEquals(100, detalle.ingredientes().get(0).idIngrediente());
+        assertEquals("Ingrediente 100", detalle.ingredientes().get(0).nombre());
+        assertEquals(new BigDecimal("60"), detalle.ingredientes().get(0).cantidad());
+        assertEquals("ml", detalle.ingredientes().get(0).unidad());
+        assertTrue(detalle.ingredientes().get(0).obligatorio());
+        assertEquals(1, detalle.ingredientes().get(0).orden());
+
         assertEquals(2, detalle.pasos().size());
 
         assertEquals(1, detalle.pasos().get(0).numeroPaso());
@@ -792,6 +801,14 @@ class RecetaServiceImplTest {
 
         when(ingrediente.isObligatorio())
                 .thenReturn(obligatorio);
+
+        Ingrediente entidadIngrediente = mock(Ingrediente.class);
+        when(entidadIngrediente.getIdIngrediente()).thenReturn(idIngrediente);
+        when(entidadIngrediente.getNombre()).thenReturn("Ingrediente " + idIngrediente);
+        when(ingrediente.getIngrediente()).thenReturn(entidadIngrediente);
+        when(ingrediente.getCantidad()).thenReturn(new BigDecimal("60"));
+        when(ingrediente.getUnidad()).thenReturn("ml");
+        when(ingrediente.getOrden()).thenReturn(1);
 
         return ingrediente;
     }

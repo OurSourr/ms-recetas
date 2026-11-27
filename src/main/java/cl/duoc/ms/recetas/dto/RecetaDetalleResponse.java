@@ -13,14 +13,16 @@ public record RecetaDetalleResponse(
         Integer idReceta,
         String titulo,
         String descripcion,
+        List<RecetaIngredienteResponse> ingredientes,
         List<PasoRecetaResponse> pasos
 ) {
 
     /**
-     * Protege la lista de modificaciones externas
-     * y evita recibir una colección nula.
+     * Protege las listas de modificaciones externas
+     * y exige que las colecciones no sean nulas.
      */
     public RecetaDetalleResponse {
+        ingredientes = List.copyOf(ingredientes);
         pasos = List.copyOf(pasos);
     }
 }

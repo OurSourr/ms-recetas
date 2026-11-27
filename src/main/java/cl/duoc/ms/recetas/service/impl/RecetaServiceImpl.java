@@ -1,4 +1,3 @@
-
 package cl.duoc.ms.recetas.service.impl;
 
 import java.util.ArrayList;
@@ -229,13 +228,12 @@ public class RecetaServiceImpl implements RecetaService {
 
     /**
      * Obtiene el detalle público de una receta,
-     * incluyendo los pasos de preparación ordenados.
+     * incluyendo sus ingredientes y pasos de preparación.
      *
-     * Primero valida que la receta pueda exponerse
-     * públicamente. Solo después consulta sus pasos.
+     * Primero valida las condiciones de visibilidad pública.
      *
-     * La consulta y la conversión a DTO se realizan
-     * dentro de la transacción de lectura.
+     * La recuperación y conversión de los datos se realizan
+     * dentro de una transacción de lectura.
      */
     @Override
     @Transactional(readOnly = true)
@@ -249,13 +247,23 @@ public class RecetaServiceImpl implements RecetaService {
             return Optional.empty();
         }
 
+        // Recupera los ingredientes con sus cantidades,
+        // unidades y orden de presentación.
+        List<RecetaIngrediente> ingredientes =
+                recetaIngredienteRepository
+                        .findByReceta_IdRecetaOrderByOrdenAsc(idReceta);
+
+        // Recupera las instrucciones en orden de preparación.
         List<PasoReceta> pasos =
                 pasoRecetaRepository
                         .findByReceta_IdRecetaOrderByNumeroPasoAsc(idReceta);
 
+        // Construye la respuesta completa para el cliente.
         RecetaDetalleResponse detalle =
                 RecetaMapper.toDetalleResponse(
-                        recetaEncontrada.get(), pasos);
+                        recetaEncontrada.get(),
+                        ingredientes,
+                        pasos);
 
         return Optional.of(detalle);
     }

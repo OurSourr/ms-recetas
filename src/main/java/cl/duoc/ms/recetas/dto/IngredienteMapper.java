@@ -2,6 +2,7 @@ package cl.duoc.ms.recetas.dto;
 
 import java.util.Objects;
 
+import cl.duoc.ms.recetas.model.CategoriaIngrediente;
 import cl.duoc.ms.recetas.model.Ingrediente;
 
 /**
@@ -15,7 +16,8 @@ public final class IngredienteMapper {
     }
 
     /**
-     * Convierte una entidad Ingrediente a su DTO público.
+     * Convierte una entidad Ingrediente a su DTO público,
+     * incluyendo la información de su categoría.
      *
      * @param ingrediente entidad que se desea convertir
      * @return representación pública del ingrediente
@@ -26,9 +28,15 @@ public final class IngredienteMapper {
                 ingrediente,
                 "El ingrediente no puede ser nulo.");
 
+        CategoriaIngrediente categoria = Objects.requireNonNull(
+                ingrediente.getCategoria(),
+                "La categoría del ingrediente no puede ser nula.");
+
         return new IngredienteResponse(
                 ingrediente.getIdIngrediente(),
                 ingrediente.getNombre(),
-                ingrediente.getDescripcion());
+                ingrediente.getDescripcion(),
+                categoria.getIdCategoria(),
+                categoria.getNombre());
     }
 }

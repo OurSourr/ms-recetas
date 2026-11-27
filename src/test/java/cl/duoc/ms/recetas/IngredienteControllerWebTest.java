@@ -14,6 +14,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import cl.duoc.ms.recetas.controller.IngredienteController;
 import cl.duoc.ms.recetas.exception.GlobalExceptionHandler;
+import cl.duoc.ms.recetas.model.CategoriaIngrediente;
 import cl.duoc.ms.recetas.model.Ingrediente;
 import cl.duoc.ms.recetas.service.IngredienteService;
 
@@ -21,7 +22,8 @@ import cl.duoc.ms.recetas.service.IngredienteService;
  * Pruebas HTTP del controlador de ingredientes.
  *
  * Verifica la ruta pública, la serialización JSON,
- * las listas vacías y el tratamiento de errores.
+ * las categorías asociadas, las listas vacías
+ * y el tratamiento de errores.
  *
  * No requiere servidor, MySQL ni otros microservicios.
  */
@@ -45,17 +47,25 @@ class IngredienteControllerWebTest {
     }
 
     /**
-     * Verifica que los ingredientes entregados por el servicio
+     * Verifica que los ingredientes y sus categorías
      * se transformen correctamente en respuestas JSON.
      */
     @Test
     void debeRetornarIngredientesActivosEnJson() throws Exception {
 
         Ingrediente gin = crearIngrediente(
-                1, "Gin", "Destilado de enebro.");
+                1,
+                "Gin",
+                "Destilado de enebro.",
+                1,
+                "Destilados");
 
         Ingrediente limon = crearIngrediente(
-                2, "Limón", "Fruta cítrica.");
+                2,
+                "Limón",
+                "Fruta cítrica.",
+                2,
+                "Frutas y cítricos");
 
         when(ingredienteService.listarIngredientesActivos())
                 .thenReturn(List.of(gin, limon));
@@ -67,10 +77,16 @@ class IngredienteControllerWebTest {
                 .andExpect(jsonPath("$[0].nombre").value("Gin"))
                 .andExpect(jsonPath("$[0].descripcion")
                         .value("Destilado de enebro."))
+                .andExpect(jsonPath("$[0].idCategoria").value(1))
+                .andExpect(jsonPath("$[0].nombreCategoria")
+                        .value("Destilados"))
                 .andExpect(jsonPath("$[1].idIngrediente").value(2))
                 .andExpect(jsonPath("$[1].nombre").value("Limón"))
                 .andExpect(jsonPath("$[1].descripcion")
-                        .value("Fruta cítrica."));
+                        .value("Fruta cítrica."))
+                .andExpect(jsonPath("$[1].idCategoria").value(2))
+                .andExpect(jsonPath("$[1].nombreCategoria")
+                        .value("Frutas y cítricos"));
 
         verify(ingredienteService).listarIngredientesActivos();
         verifyNoMoreInteractions(ingredienteService);
@@ -124,7 +140,11 @@ class IngredienteControllerWebTest {
             throws Exception {
 
         Ingrediente ingrediente = crearIngrediente(
-                0, "Gin", "Destilado de enebro.");
+                0,
+                "Gin",
+                "Destilado de enebro.",
+                1,
+                "Destilados");
 
         when(ingredienteService.listarIngredientesActivos())
                 .thenReturn(List.of(ingrediente));
@@ -142,18 +162,28 @@ class IngredienteControllerWebTest {
     }
 
     /**
-     * Construye un ingrediente simulado reutilizable.
+     * Construye un ingrediente simulado reutilizable
+     * con su categoría asociada.
      */
     private Ingrediente crearIngrediente(
             Integer id,
             String nombre,
-            String descripcion) {
+            String descripcion,
+            Integer idCategoria,
+            String nombreCategoria) {
+
+        CategoriaIngrediente categoria =
+                mock(CategoriaIngrediente.class);
+
+        when(categoria.getIdCategoria()).thenReturn(idCategoria);
+        when(categoria.getNombre()).thenReturn(nombreCategoria);
 
         Ingrediente ingrediente = mock(Ingrediente.class);
 
         when(ingrediente.getIdIngrediente()).thenReturn(id);
         when(ingrediente.getNombre()).thenReturn(nombre);
         when(ingrediente.getDescripcion()).thenReturn(descripcion);
+        when(ingrediente.getCategoria()).thenReturn(categoria);
 
         return ingrediente;
     }

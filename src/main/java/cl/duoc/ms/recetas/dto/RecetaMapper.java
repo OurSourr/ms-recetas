@@ -1,10 +1,12 @@
 package cl.duoc.ms.recetas.dto;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
 import cl.duoc.ms.recetas.model.PasoReceta;
 import cl.duoc.ms.recetas.model.Receta;
+import cl.duoc.ms.recetas.model.RecetaIngrediente;
 
 /**
  * Centraliza la conversión de entidades JPA
@@ -44,12 +46,32 @@ public final class RecetaMapper {
     }
 
     /**
-     * Convierte una receta y sus pasos a un DTO de detalle.
-     *
-     * Los pasos deben llegar ordenados desde el repositorio.
+     * Convierte un ingrediente asociado a una receta
+     * incluyendo cantidad, unidad y obligatoriedad.
+     */
+    public static RecetaIngredienteResponse toIngredienteResponse(
+            RecetaIngrediente ingrediente) {
+
+        Objects.requireNonNull(
+                ingrediente,
+                "El ingrediente de la receta no puede ser nulo.");
+
+        return new RecetaIngredienteResponse(
+                ingrediente.getIngrediente().getIdIngrediente(),
+                ingrediente.getIngrediente().getNombre(),
+                ingrediente.getCantidad(),
+                ingrediente.getUnidad(),
+                ingrediente.isObligatorio(),
+                ingrediente.getOrden());
+    }
+
+    /**
+     * Convierte una receta, sus ingredientes y sus pasos
+     * a un DTO de detalle.
      */
     public static RecetaDetalleResponse toDetalleResponse(
             Receta receta,
+            List<RecetaIngrediente> ingredientes,
             List<PasoReceta> pasos) {
 
         Objects.requireNonNull(
@@ -57,8 +79,17 @@ public final class RecetaMapper {
                 "La receta no puede ser nula.");
 
         Objects.requireNonNull(
+                ingredientes,
+                "La lista de ingredientes no puede ser nula.");
+
+        Objects.requireNonNull(
                 pasos,
                 "La lista de pasos no puede ser nula.");
+
+        List<RecetaIngredienteResponse> ingredientesResponse = ingredientes.stream()
+                .sorted(Comparator.comparing(RecetaIngrediente::getOrden))
+                .map(RecetaMapper::toIngredienteResponse)
+                .toList();
 
         List<PasoRecetaResponse> pasosResponse = pasos.stream()
                 .map(RecetaMapper::toPasoResponse)
@@ -68,6 +99,7 @@ public final class RecetaMapper {
                 receta.getIdReceta(),
                 receta.getTitulo(),
                 receta.getDescripcion(),
+                ingredientesResponse,
                 pasosResponse);
     }
 }
